@@ -1,0 +1,70 @@
+## Core LaTeX auxiliary files
+*.aux
+*.fls
+*.log
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+.*.lb
+*.pdf
+
+## Intermediate documents
+*.dvi
+*.xdv
+*-converted-to.*
+
+## Bibliography auxiliary files (BibTeX / BibLaTeX / Biber)
+*.bbl
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+
+## Build tool auxiliary files (e.g., latexmk)
+*.fdb_latexmk
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+
+## Indices, Glossaries, and Lists
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.idx
+*.ilg
+*.ind
+*.ist
+*.lof
+*.lol
+*.lot
+*.maf
+*.mtc
+*.mtc1
+*.nlo
+*.nls
+*.xdy
+
+## Package-specific overrides (Beamer, Minted, TikZ, etc.)
+*.nav
+*.snm
+*.vrb
+*.pre
+*.pyg
+_minted-*/
+
+## Editor-specific files
+.texpadtmp/
+.auctex-auto/
+*.tex.backup
+*.tex~
+*.bak
+.DS_Store
