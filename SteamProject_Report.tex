@@ -88,7 +88,7 @@
 \\[0.6em]
 \hspace{4.5 cm}&   \textbf{\Large SVTH2:}  {\Large Phạm Xuân Bắc (2310280)}
 \\[0.6em]
-\hspace{4.5 cm} &   \textbf{\Large SVTH3:}  {\Large .....Họ \& Tên...........(MSSV)}
+\hspace{4.5 cm} &   \textbf{\Large SVTH3:}  {\Large Đặng Huyền Vũ (2313950)}
 \\[0.6em]
 \hspace{4.5 cm} &   \textbf{\Large SVTH4:}  {\Large .....Họ \& Tên...........(MSSV)}
 \\[0.6em]
@@ -440,6 +440,109 @@ Danh sách và chi tiết sản phẩm mở công khai. Thao tác thêm giỏ y�
   \item Bình luận và đánh giá
 \end{itemize}
 
+\subsection{Hỏi/đáp cộng đồng}
+Trang Hỏi/đáp cộng đồng cung cấp nơi người dùng tra cứu lời giải và trao đổi về các vấn đề trong game. Nội dung được chia thành hai giao diện: trang công khai để duyệt câu hỏi và trang quản trị để kiểm duyệt câu hỏi, câu trả lời.
+\begin{itemize}[noitemsep]
+  \item \textbf{Danh sách công khai (\texttt{/qa}):} chỉ hiển thị câu hỏi đã duyệt; hỗ trợ tìm theo tiêu đề/nội dung, lọc theo thẻ và sắp xếp theo mới nhất, nhiều bình chọn hoặc chưa có câu trả lời. Mỗi mục cho biết số bình chọn, số câu trả lời, lượt xem, thẻ và người đăng.
+  \item \textbf{Chi tiết câu hỏi (\texttt{/qa/detail?id=...}):} hiển thị nội dung, thẻ và các câu trả lời đã duyệt. Câu trả lời được chấp nhận được ưu tiên, tiếp theo là số bình chọn; nếu chưa có câu trả lời, trang hiển thị trạng thái trống phù hợp.
+  \item \textbf{Gửi nội dung:} biểu mẫu mở trực tiếp trên trang, có token CSRF và kiểm tra độ dài bằng thuộc tính của form. Tiêu đề câu hỏi dài 10--150 ký tự, nội dung câu hỏi 20--2000 ký tự, thẻ tùy chọn tối đa 80 ký tự; câu trả lời dài 20--2000 ký tự. Sau khi gửi, giao diện có thông báo thành công hoặc lỗi xác thực/CSRF và mở lại biểu mẫu để người dùng sửa.
+  \item \textbf{Kiểm duyệt quản trị:} danh sách quản trị phân loại câu hỏi và câu trả lời theo ba trạng thái chờ duyệt, đã duyệt và đã từ chối, kèm số lượng thống kê. Quản trị viên có thể duyệt, từ chối/gỡ hoặc xóa nội dung. Trang chi tiết quản trị hiển thị câu hỏi cùng toàn bộ câu trả lời ở mọi trạng thái; giao diện cảnh báo rằng xóa câu hỏi sẽ xóa cả câu trả lời liên quan.
+\end{itemize}
+
+Luồng nội dung được minh họa ở Hình~\ref{fig:qa-flow}: người dùng duyệt nội dung đã công khai, gửi câu hỏi hoặc câu trả lời kèm token CSRF; nội dung mới được đưa qua bước kiểm duyệt trước khi xuất hiện công khai.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.8cm,
+  every node/.style={draw,rounded corners,align=center,font=\small,minimum width=3.1cm,minimum height=0.72cm,inner sep=4pt},
+  arr/.style={->,>=stealth,thick}
+]
+  \node (list) {Danh sách công khai \\ tìm kiếm / lọc / sắp xếp};
+  \node (detail) [right=of list] {Chi tiết câu hỏi \\ câu trả lời đã duyệt};
+  \node (form) [below=of list] {Gửi câu hỏi / câu trả lời \\ token CSRF};
+  \node (validate) [below=of form] {Kiểm tra dữ liệu \\ báo lỗi nếu không hợp lệ};
+  \node (pending) [right=of validate] {Nội dung chờ duyệt};
+  \node (admin) [below=of pending] {Quản trị viên \\ duyệt / từ chối / xóa};
+  \node (approved) [left=of admin] {Nội dung đã duyệt \\ hiển thị công khai};
+
+  \draw[arr] (list) -- (detail);
+  \draw[arr] (list) -- (form);
+  \draw[arr] (detail) |- (form);
+  \draw[arr] (form) -- (validate);
+  \draw[arr] (validate) -- (pending);
+  \draw[arr] (pending) -- (admin);
+  \draw[arr] (admin) -- node[above,draw=none,font=\scriptsize]{duyệt} (approved);
+\end{tikzpicture}
+\caption{Luồng gửi và kiểm duyệt nội dung Hỏi/đáp}
+\label{fig:qa-flow}
+\end{figure}
+
+\subsection{Trung tâm câu hỏi thường gặp (FAQ)}
+FAQ cung cấp các bài hướng dẫn cố định để người dùng tự tra cứu cách sử dụng và xử lý vấn đề thường gặp. Nội dung được phân loại theo danh mục; người dùng có thể tìm bài theo tiêu đề, mở trang chi tiết hoặc chuyển sang Hỏi/đáp cộng đồng nếu chưa tìm thấy câu trả lời.
+\begin{itemize}[noitemsep]
+  \item \textbf{Danh sách công khai (\texttt{/faq}):} hiển thị các ô danh mục kèm số bài viết, hỗ trợ kết hợp lọc danh mục với tìm kiếm tiêu đề. Danh mục không hợp lệ được bỏ qua; nếu không có kết quả, trang hiển thị thông báo trạng thái rỗng.
+  \item \textbf{Chi tiết bài viết (\texttt{/faq/detail?id=...}):} hiển thị ngày cập nhật và nội dung có cấu trúc gồm tiêu đề phụ, đoạn văn, danh sách gạch đầu dòng hoặc danh sách đánh số. ID không tồn tại trả trang 404. Trang cũng gợi ý bài viết cùng danh mục và liên kết sang Hỏi/đáp cộng đồng.
+  \item \textbf{Quản trị FAQ (\texttt{/admin/faqs}):} quản trị viên có thể thêm, sửa và xóa bài viết; tìm kiếm theo tiêu đề và xem thống kê tổng số bài, số danh mục, bài cập nhật trong 30 ngày và số kết quả phù hợp.
+  \item \textbf{Biên tập và kiểm tra:} form yêu cầu tiêu đề 5--150 ký tự, danh mục hợp lệ và nội dung 10--5000 ký tự. Nội dung văn bản được chuyển thành các khối hiển thị: dòng bắt đầu bằng \texttt{\# } tạo tiêu đề phụ, \texttt{- } tạo danh sách gạch đầu dòng, \texttt{1. } tạo danh sách đánh số; các dòng còn lại tạo đoạn văn. Thao tác ghi/xóa kiểm tra CSRF và chỉ quản trị viên được phép thực hiện.
+\end{itemize}
+
+Hình~\ref{fig:faq-flow} tóm tắt hai luồng: người dùng tìm và đọc bài hướng dẫn, còn quản trị viên biên tập nội dung để cập nhật trung tâm hỗ trợ.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm and 0.65cm,
+  every node/.style={draw,rounded corners,align=center,font=\small,minimum width=4.0cm,minimum height=0.78cm,inner sep=4pt},
+  arr/.style={->,>=stealth,thick}
+]
+  \node (faqList) {\texttt{/faq} \\ danh sách bài viết};
+  \node (browse) [right=of faqList] {Tìm theo tiêu đề \\ lọc theo danh mục};
+  \node (faqDetail) [right=of browse] {\texttt{/faq/detail?id=...} \\ bài liên quan / Hỏi đáp};
+
+  \node (admin) [below=1.0cm of faqList] {Quản trị FAQ \\ thêm / sửa / xóa};
+  \node (validate) [right=of admin] {Kiểm tra CSRF \\ xác thực tiêu đề, danh mục, nội dung};
+  \node (save) [right=of validate] {Lưu nội dung FAQ \\ cập nhật trang công khai};
+
+  \draw[arr] (faqList) -- (browse);
+  \draw[arr] (browse) -- (faqDetail);
+  \draw[arr] (admin) -- (validate);
+  \draw[arr] (validate) -- (save);
+\end{tikzpicture}
+\caption{Luồng tra cứu FAQ và quản trị nội dung}
+\label{fig:faq-flow}
+\end{figure}
+
+\subsection{Trang Giới thiệu (About)}
+Trang About giới thiệu SteamProject và nhóm thực hiện. Một phần nội dung được quản trị viên cập nhật từ khu vực quản trị, sau đó hiển thị trên trang công khai.
+\begin{itemize}[noitemsep]
+  \item \textbf{Trang công khai (\texttt{/about}):} gồm phần giới thiệu dự án, sứ mệnh, các số liệu nổi bật, thẻ tính năng, danh sách thành viên và nút liên hệ dẫn đến \texttt{/contact}. Các số liệu, tính năng và thành viên được nạp từ dữ liệu trang About.
+  \item \textbf{Quản trị nội dung (\texttt{/admin/about}):} quản trị viên chỉnh sửa danh sách số liệu (giá trị và nhãn), tính năng (tiêu đề và mô tả), thành viên (tên, vai trò và URL avatar). Có thể xóa một dòng bằng cách để trống toàn bộ các trường của dòng đó.
+  \item \textbf{Kiểm tra và hiển thị:} hệ thống giới hạn tối đa 8 số liệu, 8 tính năng và 12 thành viên; đồng thời kiểm tra độ dài từng trường và yêu cầu các trường bắt buộc trong mỗi dòng. URL avatar tùy chọn chỉ chấp nhận HTTP/HTTPS; nếu URL không hợp lệ hoặc bị bỏ trống, trang công khai hiển thị chữ cái đầu của tên thay cho ảnh. Nội dung gửi lên được kiểm tra CSRF và chỉ quản trị viên được phép lưu; giao diện hiển thị thông báo thành công hoặc lỗi xác thực.
+\end{itemize}
+
+Hình~\ref{fig:about-flow} minh họa luồng cập nhật nội dung: quản trị viên gửi biểu mẫu, hệ thống kiểm tra quyền, CSRF và dữ liệu, sau đó lưu và dùng dữ liệu mới để dựng trang About công khai.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  every node/.style={draw,rounded corners,align=center,font=\small,minimum width=3.35cm,minimum height=0.78cm,inner sep=4pt},
+  arr/.style={->,>=stealth,thick}
+]
+  \node (form) {Quản trị viên \\ sửa số liệu / tính năng / nhóm};
+  \node (check) [right=of form] {Kiểm tra quyền Admin, \\ CSRF và dữ liệu};
+  \node (save) [right=of check] {Lưu nội dung \\ qua lớp dữ liệu About};
+  \node (public) [right=of save] {\texttt{/about} \\ hiển thị nội dung mới};
+
+  \draw[arr] (form) -- (check);
+  \draw[arr] (check) -- (save);
+  \draw[arr] (save) -- (public);
+\end{tikzpicture}
+\caption{Luồng quản trị và hiển thị trang About}
+\label{fig:about-flow}
+\end{figure}
+
 \subsection{Giỏ hàng và đơn hàng}
 \begin{itemize}[noitemsep]
   \item \textbf{Đồng bộ giỏ (\texttt{POST /cart/sync}):} kiểm tra CSRF và JSON; ID game phải là số nguyên dương, số lượng từ 1 đến 99. Máy chủ lấy tên/giá từ database, ghi lại các dòng giỏ trong transaction và trả giỏ sau khi đọc lại. Giỏ active đồng bộ rỗng chuyển thành abandoned; dữ liệu nghiệp vụ không hợp lệ trả 422, lỗi database trả 500.
@@ -582,7 +685,7 @@ Theo yêu cầu, mỗi thành viên tham gia phần công việc chung và một
 \textbf{Thành viên} & \textbf{MSSV} & \textbf{Phần việc} & \textbf{Nội dung}\\
 \midrule
 \todo{Họ tên 1} & \todo{MSSV} & \#1 Trang chủ và Liên hệ & Giao diện Trang chủ và Liên hệ; quản trị: quản lý nội dung trang công khai (thông tin liên hệ, logo, hình ảnh) và liên hệ của khách (đã đọc/chưa đọc/đã phản hồi/xoá)\\
-\todo{Họ tên 2} & \todo{MSSV} & \#2 Giới thiệu và FAQ/Hỏi-đáp & Giao diện Giới thiệu và FAQ/Hỏi-đáp; quản trị: quản lý nội dung Giới thiệu và FAQ/Hỏi-đáp (xem, thêm, sửa, xoá)\\
+Đặng Huyền Vũ & 2313950 & \#2 Giới thiệu và FAQ/Hỏi-đáp & Giao diện Giới thiệu và FAQ/Hỏi-đáp; quản trị: quản lý nội dung Giới thiệu và FAQ/Hỏi-đáp (xem, thêm, sửa, xoá)\\
 Phạm Xuân Bắc & 2310280 & \#3 Sản phẩm và Giỏ hàng & Danh sách sản phẩm có tìm kiếm từ khoá, chi tiết sản phẩm và giỏ hàng; quản trị: quản lý sản phẩm, giỏ hàng và đơn hàng kèm đổi trạng thái\\
 \todo{Họ tên 4} & \todo{MSSV} & \#4 Tin tức & Danh sách tin có tìm kiếm và trang đọc bài; quản trị: quản lý tin tức (từ khoá, mô tả, tiêu đề) và kiểm duyệt bình luận\\
 \bottomrule
