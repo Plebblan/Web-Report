@@ -1,0 +1,489 @@
+\documentclass[11pt,a4paper]{article}
+
+% Biên dịch bằng pdflatex (gói vntex hỗ trợ tiếng Việt)
+\usepackage{vntex}
+\usepackage{mathptmx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\sloppy
+\setstretch{1.15}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Bài tập lớn Lập trình Web -- SteamProject}
+\fancyfoot[L]{\scriptsize Báo cáo Bài tập lớn Lập trình Web - HK1 2026 - 2027}
+\fancyfoot[R]{\scriptsize Trang \thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+% Ký hiệu hỗ trợ: phần cần điền và phần cần bổ sung
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\expand}[1]{\textbf{\textcolor{blue}{(bổ sung)}} #1}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width = 4pt] ($(current page.north west) + (0.4in,-0.5in)$) rectangle ($(current page.south east) + (-0.4in,0.5in)$);
+  \draw[line width=1.5pt]
+    ($ (current page.north west) + (0.45in,-0.55in) $)
+    rectangle
+    ($ (current page.south east) + (-0.45in,0.55in) $);
+\end{tikzpicture}
+
+\begin{center}
+\LARGE \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH} \\
+\vspace{0.2cm}
+\LARGE \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA} \\
+\vspace{0.2cm}
+\LARGE \textbf{KHOA KHOA HỌC VÀ KĨ THUẬT MÁY TÍNH}
+\end{center}
+
+\vspace{0.3cm}
+
+\begin{figure}[h!]
+\begin{center}
+\includegraphics[width=4cm]{Images/hcmut.png}
+\end{center}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{c}
+\multicolumn{1}{c}{\textbf{{\LARGE BÁO CÁO}}}\\
+\\{\textbf{{\LARGE BÀI TẬP LỚN}}}
+\\{\textbf{{\LARGE MÔN HỌC: LẬP TRÌNH WEB}}}
+\\[0.6em]
+\textbf{\Large XÂY DỰNG WEBSITE CỬA HÀNG}
+\\ \textbf{\Large VÀ CỘNG ĐỒNG GAME (STEAMPROJECT)}
+
+\\ \vspace{0.5cm} {\Large NGÀNH: KHOA HỌC MÁY TÍNH / KỸ THUẬT MÁY TÍNH}
+\end{tabular}
+\end{center}
+\vspace{0.3cm}
+\noindent\begin{tabular}{rll}
+\hspace{4.5 cm} &  \textbf{\Large GVHD:} {\Large ................................}
+\\[0.6em]
+\hspace{4.5 cm} &     \textbf{\Large ---o0o---}
+\\[0.6em]
+\hspace{4.5 cm} &   \textbf{\Large SVTH1:} {\Large .....Họ \& Tên...........(MSSV)}
+\\[0.6em]
+\hspace{4.5 cm}&   \textbf{\Large SVTH2:}  {\Large .....Họ \& Tên...........(MSSV)}
+\\[0.6em]
+\hspace{4.5 cm} &   \textbf{\Large SVTH3:}  {\Large .....Họ \& Tên...........(MSSV)}
+\\[0.6em]
+\hspace{4.5 cm} &   \textbf{\Large SVTH4:}  {\Large .....Họ \& Tên...........(MSSV)}
+\\[0.6em]
+\hspace{4.5 cm} &   \textbf{\Large Email nhóm:}  {\Large ..........@hcmut.edu.vn}
+\\
+\end{tabular}
+\vspace{0.3cm}
+\begin{center}
+{\Large TP. HỒ CHÍ MINH, THÁNG 12/2026}
+\end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+%-------------------------------------------------------------
+\section{Giới thiệu}
+
+\subsection{Mục đích của đề tài}
+Đề tài thiết kế và xây dựng một website công ty -- doanh nghiệp hoàn chỉnh, gồm phần giao diện công khai cho khách, các chức năng dành cho thành viên và khu vực quản trị dành cho quản trị viên. Ứng dụng sử dụng các kiến thức đã học: HTML5, CSS3, JavaScript, PHP và MySQL. Nhóm không sử dụng bất kỳ PHP framework, CMS hay CMF nào; mô hình ứng dụng theo kiến trúc MVC do nhóm tự xây dựng.
+
+\subsection{Website công ty -- doanh nghiệp là gì?}
+Website công ty là bộ mặt chính thức của doanh nghiệp trên Internet. Các mục tiêu thường gặp gồm:
+\begin{itemize}[noitemsep]
+  \item \textbf{Cung cấp thông tin:} giới thiệu công ty, sản phẩm, dịch vụ và cách liên hệ.
+  \item \textbf{Tiếp thị:} trưng bày sản phẩm, đăng tin tức và khuyến mãi, được công cụ tìm kiếm xếp hạng tốt.
+  \item \textbf{Bán hàng và hỗ trợ:} duyệt danh mục sản phẩm, thêm vào giỏ hàng, đặt hàng và nhận hỗ trợ qua trang Hỏi/đáp.
+  \item \textbf{Cộng đồng và niềm tin:} đánh giá, bình luận và tài khoản thành viên.
+  \item \textbf{Quản lý:} khu vực quản trị để nhân viên cập nhật nội dung mà không cần sửa mã nguồn.
+\end{itemize}
+Đề bài yêu cầu các trang cơ bản: Trang chủ, Giới thiệu, Sản phẩm/Dịch vụ, Bảng giá, Liên hệ, Hỏi/đáp, Tin tức, cùng các trang đăng ký, đăng nhập, giỏ hàng và quản trị. Các phần sau mô tả cách nhóm áp dụng các yêu cầu này vào loại hình kinh doanh đã chọn.
+
+\subsection{Mô hình kinh doanh và website tham khảo: Steam}
+Nhóm chọn xây dựng \textbf{cửa hàng phân phối game kỹ thuật số}, lấy cảm hứng từ \textbf{Steam} (store.steampowered.com) của hãng Valve. Dự án được đặt tên là \textbf{SteamProject}. Đây chỉ là sản phẩm học tập, không liên kết với Valve.
+
+\textbf{Vì sao chọn Steam?} Steam là website doanh nghiệp nổi tiếng với nhiều nội dung, có cấu trúc phù hợp với đề bài: danh mục sản phẩm (game), chính sách giá (giá gốc và giảm giá), tin tức và thông báo, khu cộng đồng, tài khoản người dùng, đánh giá và mục hỗ trợ.
+
+\textbf{Khảo sát website tham khảo.}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}LL}
+\toprule
+\textbf{Tính năng của Steam} & \textbf{Quan sát} & \textbf{Cách SteamProject áp dụng}\\
+\midrule
+Phong cách tối, hướng game & Bảng màu xanh/xám tối, banner lớn, thẻ game gọn & Giao diện tối, carousel nổi bật và thẻ game ở trang chủ\\
+Danh mục cửa hàng & Tìm kiếm, thẻ/thể loại, nhãn giá và giảm giá & Danh sách sản phẩm có tìm kiếm theo từ khoá, thẻ và phần trăm giảm giá tính từ giá gốc và giá bán\\
+Trang sản phẩm & Ảnh bìa, mô tả, thẻ, đánh giá, thêm vào giỏ & Trang chi tiết sản phẩm có điểm đánh giá và nút thêm vào giỏ\\
+Giỏ hàng và thanh toán & Giỏ hàng lưu lại, lịch sử đơn hàng & Giỏ hàng đồng bộ với cơ sở dữ liệu; thanh toán tạo đơn hàng mô phỏng (không thanh toán thật)\\
+Tin tức và thông báo & Trung tâm tin game và thông báo cửa hàng & Trang tin tức có bài đã đăng, thông báo cửa hàng và bình luận được kiểm duyệt\\
+Cộng đồng & Thảo luận, hướng dẫn, ảnh chụp màn hình, tranh & Khu cộng đồng (hiện còn một phần nội dung mẫu)\\
+Hỗ trợ & Trung tâm trợ giúp và FAQ & Trang FAQ và Hỏi/đáp quản lý từ khu vực quản trị\\
+Tài khoản & Hồ sơ, đánh giá, ví & Đăng ký, đăng nhập, phân quyền (người dùng / quản trị), bảng ví trong mô hình dữ liệu\\
+\bottomrule
+\end{tabularx}
+\caption{Tính năng của Steam và cách áp dụng trong SteamProject}
+\end{table}
+
+\expand{Thêm 2--3 ảnh chụp màn hình Steam có chú thích, so sánh ngắn với đối thủ (ví dụ Epic Games Store, GOG) và rút ra bài học về bố cục, điều hướng, thiết kế chuyển đổi.}
+
+\subsection{Phạm vi và mục tiêu}
+\begin{itemize}[noitemsep]
+  \item Xây dựng các trang công khai: Trang chủ, Giới thiệu, Sản phẩm, Chi tiết sản phẩm, Giỏ hàng, Liên hệ, FAQ, Hỏi/đáp, Tin tức, Chi tiết tin tức, Đăng nhập và Đăng ký.
+  \item Xây dựng khu vực quản trị dùng mẫu TailAdmin: sản phẩm, đơn hàng và giỏ hàng, tin tức và bình luận, Hỏi/đáp, FAQ, liên hệ và cài đặt trang.
+  \item Kiểm tra dữ liệu đầu vào ở cả client (JavaScript) và server (PHP), tải ảnh lên máy chủ, phân trang, bảo mật và SEO cơ bản.
+\end{itemize}
+
+%-------------------------------------------------------------
+\section{Cơ sở lý thuyết}
+
+\subsection{Công nghệ phía giao diện}
+\textbf{HTML5} cung cấp cấu trúc ngữ nghĩa (\texttt{header}, \texttt{nav}, \texttt{main}, \texttt{section}, \texttt{footer}), hỗ trợ khả năng truy cập và SEO. Tất cả trang đã được kiểm tra bằng W3C Validator \todo{ghi kết quả và ngày kiểm tra}.
+
+\textbf{CSS3} điều khiển bố cục và giao diện. Nhóm dùng Flexbox, Grid, media query cho thiết kế đáp ứng (responsive) và biến CSS cho giao diện.
+
+\textbf{JavaScript} bổ sung tương tác phía client: kiểm tra form, carousel, giỏ hàng, tìm kiếm, bảng quản trị động và tải ảnh lười (lazy loading).
+
+\subsection{Thư viện và framework sử dụng}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.7cm}LLL}
+\toprule
+\textbf{Thư viện} & \textbf{Phiên bản} & \textbf{Mục đích} & \textbf{Ưu điểm} & \textbf{Nhược điểm}\\
+\midrule
+Bootstrap & 4.6.2 (CDN) & Lưới responsive, thành phần giao diện, carousel, modal & Xây dựng nhanh, nhất quán, tài liệu đầy đủ & CSS nặng hơn mức cần; dễ giống các trang khác\\
+jQuery (slim) & 3.6.1 (CDN) & Hỗ trợ DOM cho các thành phần của Bootstrap 4 & Ổn định, đơn giản & Dần bị JS hiện đại thay thế; tăng dung lượng\\
+TailAdmin (bản miễn phí) & \todo{phiên bản} & Bố cục và giao diện trang quản trị & Giao diện quản trị chuyên nghiệp, theo yêu cầu đề bài & CSS dựa trên Tailwind lớn, khó tuỳ biến\\
+Alpine.js & đi kèm & Tương tác nhẹ ở trang quản trị (menu, bật/tắt) & Rất nhỏ, không cần build & Ít cấu trúc cho ứng dụng lớn\\
+Google Fonts (Be Vietnam Pro) & -- & Phông chữ hỗ trợ tiếng Việt & Hiển thị tốt dấu tiếng Việt & Cần tải ngoài; cần phông dự phòng\\
+\bottomrule
+\end{tabularx}
+\caption{Các thư viện bên thứ ba}
+\end{table}
+
+\expand{Thêm các thư viện khác (trình soạn thảo WYSIWYG, kéo thả tải tệp, biểu đồ, hiệu ứng) theo cùng cấu trúc ưu/nhược điểm.}
+
+\subsection{Công nghệ phía máy chủ}
+\begin{itemize}[noitemsep]
+  \item \textbf{PHP} xử lý toàn bộ tác vụ phía máy chủ theo yêu cầu. Mã nguồn dùng các tính năng PHP mới nên \textbf{cần PHP 8.0 trở lên} (xem Mục~\ref{sec:install}).
+  \item \textbf{PDO (PHP Data Objects)} dùng để truy cập cơ sở dữ liệu. Câu lệnh chuẩn bị sẵn (prepared statement) giúp chống SQL Injection và cho phép dùng nhiều hệ quản trị.
+  \item \textbf{MySQL / MariaDB} lưu dữ liệu quan hệ cho tin tức, người dùng và cộng đồng. \textbf{SQLite} hiện được dùng cho danh mục sản phẩm và giỏ hàng/đơn hàng (xem Mục~\ref{sec:db}).
+  \item \textbf{Apache và quy tắc rewrite trong \texttt{.htaccess}} chuyển mọi yêu cầu về một điểm vào duy nhất là \texttt{public/index.php}.
+  \item \textbf{Mô hình MVC.} Model xử lý dữ liệu, View hiển thị HTML, Controller xử lý yêu cầu, và Router tự viết ánh xạ URL tới hàm xử lý. Tất cả do nhóm tự xây dựng, không dùng framework.
+\end{itemize}
+
+\subsection{Bảo mật ứng dụng web}
+Bảng~\ref{tab:security} liệt kê các lỗ hổng chính nhóm đã tìm hiểu và cách phòng chống trong dự án.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3cm}LL}
+\toprule
+\textbf{Lỗ hổng} & \textbf{Mô tả} & \textbf{Biện pháp trong SteamProject}\\
+\midrule
+SQL Injection & Kẻ tấn công chèn mã SQL qua ô nhập liệu & PDO prepared statement với tham số được gán (bind)\\
+Cross-Site Scripting (XSS) & Chèn mã script độc hại vào trang & Escape dữ liệu xuất bằng \texttt{htmlspecialchars()} trước khi hiển thị\\
+Cross-Site Request Forgery (CSRF) & Người dùng đã đăng nhập bị lừa gửi yêu cầu ngoài ý muốn & Token ngẫu nhiên theo phiên nhúng vào form, kiểm tra ở server bằng \texttt{hash\_equals()}\\
+Lưu mật khẩu yếu & Rò rỉ mật khẩu từ cơ sở dữ liệu & Chỉ lưu giá trị băm bằng \texttt{password\_hash()} và kiểm tra bằng \texttt{password\_verify()}\\
+Tải tệp không an toàn & Tải lên mã script giả dạng ảnh & Kiểm tra MIME thật theo nội dung, chỉ cho phép định dạng ảnh, giới hạn 2~MB, đặt tên tệp ngẫu nhiên\\
+Phân quyền sai & Người dùng thường truy cập trang quản trị & Route quản trị kiểm tra vai trò, người không có quyền bị chuyển về trang đăng nhập\\
+Tấn công phiên & Đánh cắp hoặc cố định phiên làm việc & Dùng session PHP; khuyến nghị: đổi ID phiên khi đăng nhập, bật cờ cookie an toàn khi triển khai thật\\
+Nội dung lạm dụng & Bình luận spam hoặc xúc phạm & Bình luận ở trạng thái \textit{chờ duyệt} và chỉ hiển thị sau khi quản trị viên phê duyệt\\
+\bottomrule
+\end{tabularx}
+\caption{Các lỗ hổng bảo mật và biện pháp phòng chống}
+\label{tab:security}
+\end{table}
+
+\expand{Mô tả chi tiết hơn từng lỗ hổng kèm ví dụ nhỏ, và thêm danh sách ``những điểm còn có thể cải thiện'' (giới hạn số lần thử, HTTPS, security header).}
+
+\subsection{Tối ưu hoá công cụ tìm kiếm (SEO)}
+Các biện pháp SEO cơ bản nhóm đã tìm hiểu và áp dụng:
+\begin{itemize}[noitemsep]
+  \item Thẻ \texttt{<title>} riêng, mô tả rõ cho từng trang (đặt theo route).
+  \item Thẻ \texttt{<meta name="viewport">} và thuộc tính \texttt{lang="vi"} trong phần tử HTML.
+  \item Mô tả meta và từ khoá, chỉnh sửa được cho từng bài viết từ trang quản trị.
+  \item Cấu trúc tiêu đề ngữ nghĩa (mỗi trang một \texttt{h1}) và thuộc tính \texttt{alt} mô tả cho ảnh.
+  \item URL sạch thông qua router (ví dụ \texttt{/products}, \texttt{/news}, \texttt{/contact}).
+  \item Tải ảnh lười và tối ưu kích thước ảnh để trang tải nhanh hơn.
+  \item \todo{Cần xác nhận: \texttt{robots.txt}, \texttt{sitemap.xml}, thẻ Open Graph}
+\end{itemize}
+
+\subsection{Thiết kế đáp ứng và kiểm thử trên nhiều trình duyệt}
+Giao diện dùng lưới của Bootstrap và media query riêng để thích ứng với điện thoại, máy tính bảng và máy tính để bàn. Nhóm đã kiểm thử trên \todo{Chrome, Firefox, Edge, Safari} và các thiết bị \todo{danh sách thiết bị}. \expand{Thêm bảng kết quả kiểm thử.}
+
+%-------------------------------------------------------------
+\section{Thiết kế ứng dụng}
+
+\subsection{Kiến trúc tổng thể}
+Ứng dụng là hệ thống MVC tự xây dựng với một điểm vào duy nhất.
+\begin{enumerate}[noitemsep]
+  \item Trình duyệt gửi yêu cầu tới một URL, ví dụ \texttt{/products}.
+  \item Apache chuyển yêu cầu về \texttt{public/index.php}.
+  \item Điểm vào khởi tạo session, định nghĩa hằng số cơ sở, nạp \textbf{Router} và bảng route \texttt{routes/web.php}.
+  \item Router so khớp phương thức HTTP và đường dẫn rồi gọi hàm xử lý hoặc phương thức controller tương ứng.
+  \item Hàm xử lý lấy dữ liệu qua các helper/model rồi hiển thị \textbf{View} trong bố cục chung (header, thanh điều hướng, footer).
+  \item Các route quản trị dùng bố cục riêng dựa trên TailAdmin và bị chặn đối với người không phải quản trị viên.
+\end{enumerate}
+\expand{Chèn sơ đồ kiến trúc và lưu đồ xử lý yêu cầu.}
+
+\subsection{Cấu trúc mã nguồn}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4cm}L}
+\toprule
+\textbf{Thư mục} & \textbf{Vai trò}\\
+\midrule
+\texttt{app/Controllers} & Xử lý yêu cầu (xác thực, giỏ hàng, tin tức, trang chủ, sản phẩm)\\
+\texttt{app/Core} & Router tự viết\\
+\texttt{app/Models} & Các lớp truy cập dữ liệu\\
+\texttt{app/Helpers} & Hàm dùng chung: CSRF, tải ảnh, dữ liệu sản phẩm/giỏ hàng, trung tâm tin tức, cài đặt, dữ liệu FAQ và Hỏi/đáp\\
+\texttt{app/Views} & Mẫu HTML/PHP theo từng trang, cùng thư mục \texttt{layouts/} và \texttt{admin/}\\
+\texttt{routes/web.php} & Bảng ánh xạ URL tới hàm xử lý\\
+\texttt{public/} & Thư mục gốc web: \texttt{index.php}, CSS/JS/ảnh/thư viện và \texttt{uploads/} chứa ảnh tải lên\\
+\texttt{database/} & Tệp kết nối, \texttt{schema.sql}, \texttt{seed.sql}\\
+\texttt{storage/} & Cơ sở dữ liệu SQLite, script tạo bảng và dữ liệu mẫu, nhật ký\\
+\bottomrule
+\end{tabularx}
+\caption{Cấu trúc thư mục của dự án}
+\end{table}
+
+\subsection{Thiết kế cơ sở dữ liệu}
+\label{sec:db}
+Dự án dùng thiết kế quan hệ với khoá chính, khoá ngoại và các ràng buộc.
+
+\textbf{Cơ sở dữ liệu MySQL/MariaDB \texttt{game\_store} (utf8mb4, InnoDB):}
+\begin{itemize}[noitemsep]
+  \item \textbf{Tài khoản:} \texttt{roles}, \texttt{users} (mật khẩu băm, trạng thái, vai trò).
+  \item \textbf{Tệp phương tiện:} \texttt{media} lưu thông tin và đường dẫn; tệp ảnh nằm trên đĩa.
+  \item \textbf{Danh mục:} \texttt{games}, \texttt{categories}, \texttt{product\_categories}, \texttt{game\_tags}, \texttt{reviews}, \texttt{wishlist\_items}.
+  \item \textbf{Thương mại:} \texttt{carts}, \texttt{cart\_items}, \texttt{orders}, \texttt{order\_items}, \texttt{payments}.
+  \item \textbf{Tin tức:} \texttt{news} và \texttt{game\_news} (thông báo cửa hàng), \texttt{news\_categories}, \texttt{product\_news} (bài viết với trạng thái nháp/đã đăng/lưu trữ), \texttt{product\_news\_comments} (bình luận được kiểm duyệt).
+  \item \textbf{Cộng đồng:} \texttt{community\_posts}, \texttt{community\_post\_comments}, \texttt{post\_reactions}, \texttt{comment\_reports}.
+\end{itemize}
+
+\textbf{Cơ sở dữ liệu SQLite \texttt{storage/app.sqlite}:} \texttt{users}, \texttt{wallets}, \texttt{games}, \texttt{game\_tags}, \texttt{transactions}, \texttt{purchase\_items}, \texttt{store\_orders}, \texttt{store\_carts}, \texttt{store\_cart\_items}, \texttt{store\_order\_items}, \texttt{news}, \texttt{game\_news}, \texttt{user\_news}, \texttt{forums}, \texttt{forum\_replies}, \texttt{reviews}.
+
+\fbox{\parbox{0.95\textwidth}{\textbf{Lưu ý cho nhóm:} dự án hiện chạy trên hai cơ sở dữ liệu: SQLite cho danh mục sản phẩm và đơn hàng, MariaDB cho tin tức. Đề bài yêu cầu MySQL. Trước khi nộp, cần chuyển danh mục và giỏ hàng sang MySQL hoặc giải thích rõ trong báo cáo.}}
+
+\medskip
+\expand{Thêm sơ đồ ER và bảng mô tả từng thực thể: mọi trường, kiểu dữ liệu và ý nghĩa, theo yêu cầu đề bài.}
+
+\subsection{Người dùng và chức năng}
+\textbf{Khách}
+\begin{itemize}[noitemsep]
+  \item Xem Trang chủ, Giới thiệu, Sản phẩm, Chi tiết sản phẩm, Tin tức, Liên hệ, FAQ và Hỏi/đáp.
+  \item Tìm kiếm sản phẩm và tin tức theo từ khoá.
+  \item Đăng ký và đăng nhập.
+\end{itemize}
+\textbf{Thành viên (sau khi đăng nhập)}
+\begin{itemize}[noitemsep]
+  \item Sửa thông tin cá nhân, đổi mật khẩu, đổi ảnh đại diện.
+  \item Thêm sản phẩm vào giỏ hàng và thanh toán.
+  \item Bình luận bài viết và viết đánh giá.
+\end{itemize}
+\textbf{Quản trị viên}
+\begin{itemize}[noitemsep]
+  \item Quản lý thành viên (xem, sửa, khoá, xoá, đặt lại mật khẩu).
+  \item Quản lý sản phẩm, giỏ hàng và đơn hàng (đổi trạng thái).
+  \item Quản lý tin tức, từ khoá, mô tả, tiêu đề bài viết và kiểm duyệt bình luận.
+  \item Quản lý FAQ và Hỏi/đáp.
+  \item Quản lý liên hệ của khách (đã đọc / chưa đọc / đã phản hồi / xoá).
+  \item Quản lý nội dung các trang công khai (thông tin liên hệ, logo, hình ảnh).
+\end{itemize}
+
+\subsection{Danh sách trang và route}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{llL}
+\toprule
+\textbf{Khu vực} & \textbf{Trang} & \textbf{Route}\\
+\midrule
+Công khai & Trang chủ & \texttt{/}\\
+Công khai & Giới thiệu & \texttt{/about}\\
+Công khai & Sản phẩm / Chi tiết sản phẩm & \texttt{/products}, \texttt{/product}\\
+Công khai & Giỏ hàng & \texttt{/cart}\\
+Công khai & Tin tức / Chi tiết tin tức & \texttt{/news}, \texttt{/news/detail}\\
+Công khai & Liên hệ & \texttt{/contact}\\
+Công khai & FAQ / Hỏi/đáp & \texttt{/faq}, \texttt{/qa}\\
+Xác thực & Đăng nhập / Đăng ký & \texttt{/login}, \texttt{/register}\\
+Quản trị & Sản phẩm, Đơn hàng, Tin tức, Hỏi/đáp, FAQ, Liên hệ, Cài đặt & \texttt{/admin/...}\\
+\bottomrule
+\end{tabularx}
+\caption{Các trang và route}
+\end{table}
+
+\subsection{Kiểm tra dữ liệu đầu vào}
+Mọi form đều được kiểm tra hai lần. JavaScript phản hồi tức thì cho người dùng (đăng ký, liên hệ, giỏ hàng, form quản trị). PHP kiểm tra lại toàn bộ ở server vì kiểm tra phía client có thể bị vượt qua.
+
+\expand{Thêm bảng liệt kê từng form, các trường và quy tắc (bắt buộc, độ dài, định dạng email, độ mạnh mật khẩu, loại và kích thước tệp).}
+
+\subsection{Thiết kế giao diện}
+Mô tả bản sắc hình ảnh: bảng màu, phông chữ (Be Vietnam Pro), logo, lưới bố cục và lý do chọn giao diện tối lấy cảm hứng từ Steam. \expand{Thêm wireframe hoặc mockup cho các trang chính.}
+
+%-------------------------------------------------------------
+\section{Hiện thực}
+Phần này trình bày từng chức năng đã hoàn thành kèm ảnh chụp màn hình và giải thích ngắn. Không dán mã nguồn.
+
+\subsection{Các trang công khai}
+\begin{itemize}[noitemsep]
+  \item Trang chủ: carousel nổi bật, game đề xuất, \todo{các phần khác}
+  \item Trang Giới thiệu
+  \item Trang Sản phẩm: tìm kiếm, lọc, phân trang
+  \item Trang Chi tiết sản phẩm
+  \item Trang Tin tức và trang đọc bài viết
+  \item Trang Liên hệ
+  \item Trang FAQ và Hỏi/đáp
+\end{itemize}
+
+\subsection{Tài khoản và thành viên}
+\begin{itemize}[noitemsep]
+  \item Đăng ký và đăng nhập
+  \item Cập nhật thông tin cá nhân, mật khẩu và ảnh đại diện
+  \item Bình luận và đánh giá
+\end{itemize}
+
+\subsection{Giỏ hàng và đơn hàng}
+\begin{itemize}[noitemsep]
+  \item Thêm vào và chỉnh sửa giỏ hàng
+  \item Thanh toán và tạo đơn hàng
+  \item Trạng thái đơn hàng (chờ xử lý, đang xử lý, hoàn tất, đã huỷ) và trạng thái giỏ hàng (đang hoạt động, bỏ dở, đã chuyển thành đơn)
+\end{itemize}
+
+\subsection{Khu vực quản trị}
+\begin{itemize}[noitemsep]
+  \item Bảng điều khiển (Dashboard)
+  \item Quản lý người dùng
+  \item Quản lý sản phẩm kèm tải ảnh lên
+  \item Quản lý giỏ hàng và đơn hàng
+  \item Quản lý tin tức và bình luận
+  \item Quản lý FAQ và Hỏi/đáp
+  \item Quản lý liên hệ
+  \item Cài đặt trang
+\end{itemize}
+Tất cả danh sách quản lý đều có phân trang.
+
+\subsection{Kiểm thử}
+\begin{itemize}[noitemsep]
+  \item Kết quả kiểm tra HTML/CSS bằng W3C \todo{đính kèm ảnh chụp}.
+  \item Bảng kiểm thử trên nhiều trình duyệt và kích thước màn hình.
+  \item Các thử nghiệm bảo mật đã thực hiện (thử SQL injection, XSS, CSRF, tải tệp sai định dạng).
+\end{itemize}
+
+%-------------------------------------------------------------
+\section{Hướng dẫn cài đặt}
+\label{sec:install}
+
+\subsection{Yêu cầu}
+\begin{itemize}[noitemsep]
+  \item \textbf{XAMPP} (Apache, MariaDB/MySQL, PHP) hoặc môi trường tương đương.
+  \item \textbf{PHP 8.0 trở lên} (mã nguồn dùng hàm của PHP 8). Đề bài yêu cầu tối thiểu PHP 7.0, nên cần xác nhận với giảng viên hoặc thử trên phiên bản PHP của máy phòng Lab.
+  \item Các extension PHP: \texttt{pdo\_mysql}, \texttt{pdo\_sqlite}, \texttt{fileinfo}, \texttt{mbstring}.
+  \item Trình duyệt hiện đại (Chrome, Firefox, Edge hoặc Safari).
+\end{itemize}
+
+\subsection{Các bước cài đặt}
+\begin{enumerate}
+  \item Cài XAMPP và chép thư mục \texttt{SteamProject} vào \texttt{htdocs} (hoặc đặt làm DocumentRoot trong \texttt{httpd.conf}).
+  \item Khởi động \textbf{Apache} và \textbf{MySQL} trong XAMPP Control Panel.
+  \item Mở phpMyAdmin tại \texttt{http://localhost/phpmyadmin} và nhập (Import) lần lượt:
+    \begin{enumerate}[label=\alph*)]
+      \item \texttt{database/game\_store\_database/database/schema.sql} (tạo cơ sở dữ liệu \texttt{game\_store})
+      \item \texttt{database/game\_store\_database/database/seed.sql} (game, thẻ, thông báo, tài khoản và bài viết mẫu)
+    \end{enumerate}
+  \item Kết nối mặc định là \texttt{127.0.0.1:3306}, người dùng \texttt{root}, mật khẩu rỗng, cơ sở dữ liệu \texttt{game\_store}. Để thay đổi, đặt các biến môi trường \texttt{DB\_*} hoặc \texttt{NEWS\_DB\_*}.
+  \item Với dữ liệu cửa hàng dùng SQLite, tệp \texttt{storage/app.sqlite} đã có sẵn. Để tạo lại, chạy \texttt{sqlite3 storage/app.sqlite < storage/schema.sql} rồi \texttt{sqlite3 storage/app.sqlite < storage/seeders.sql}. Đảm bảo \texttt{pdo\_sqlite} được bật trong \texttt{php.ini}.
+  \item Đảm bảo thư mục \texttt{public/uploads/} và các thư mục con (\texttt{products}, \texttt{news}, \texttt{avatars}) có quyền ghi.
+  \item Truy cập \texttt{http://localhost/} (Apache) hoặc dùng server tích hợp của PHP: chạy \texttt{php -S localhost:8000 public/index.php} trong thư mục \texttt{SteamProject} rồi mở \texttt{http://localhost:8000}.
+\end{enumerate}
+
+\subsection{Tài khoản demo}
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Vai trò} & \textbf{Tên đăng nhập} & \textbf{Mật khẩu}\\
+\midrule
+Quản trị viên & \todo{lấy từ seed.sql} & \todo{mật khẩu}\\
+Thành viên & \todo{lấy từ seed.sql} & \todo{mật khẩu}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------------------
+\section{Phân công nhiệm vụ}
+Theo yêu cầu, mỗi thành viên tham gia phần công việc chung và một trong bốn phần công việc riêng.
+
+\subsection{Công việc chung (tất cả thành viên)}
+\begin{itemize}[noitemsep]
+  \item Thiết kế mô hình ứng dụng (MVC tự xây dựng, không dùng framework)
+  \item Thiết kế cơ sở dữ liệu quan hệ
+  \item Thiết kế các mẫu (template) chung cho website
+  \item Đăng ký, đăng nhập và phân quyền người dùng
+  \item Thay đổi thông tin cá nhân, mật khẩu, avatar
+  \item Quản lý người dùng dành cho quản trị viên
+\end{itemize}
+
+\subsection{Công việc riêng}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3cm}L}
+\toprule
+\textbf{Thành viên} & \textbf{MSSV} & \textbf{Phần việc} & \textbf{Nội dung}\\
+\midrule
+\todo{Họ tên 1} & \todo{MSSV} & \#1 Trang chủ và Liên hệ & Giao diện Trang chủ và Liên hệ; quản trị: quản lý nội dung trang công khai (thông tin liên hệ, logo, hình ảnh) và liên hệ của khách (đã đọc/chưa đọc/đã phản hồi/xoá)\\
+\todo{Họ tên 2} & \todo{MSSV} & \#2 Giới thiệu và FAQ/Hỏi-đáp & Giao diện Giới thiệu và FAQ/Hỏi-đáp; quản trị: quản lý nội dung Giới thiệu và FAQ/Hỏi-đáp (xem, thêm, sửa, xoá)\\
+\todo{Họ tên 3} & \todo{MSSV} & \#3 Sản phẩm và Giỏ hàng & Danh sách sản phẩm có tìm kiếm từ khoá, chi tiết sản phẩm và giỏ hàng; quản trị: quản lý sản phẩm, giỏ hàng và đơn hàng kèm đổi trạng thái\\
+\todo{Họ tên 4} & \todo{MSSV} & \#4 Tin tức & Danh sách tin có tìm kiếm và trang đọc bài; quản trị: quản lý tin tức (từ khoá, mô tả, tiêu đề) và kiểm duyệt bình luận\\
+\bottomrule
+\end{tabularx}
+\caption{Phân công phần việc riêng}
+\end{table}
+
+\todo{Xác nhận phân công \#1--\#4 cho từng thành viên và mô tả đóng góp của mỗi người bằng lời của chính mình.}
+
+%-------------------------------------------------------------
+\section{Tài liệu tham khảo}
+\begin{enumerate}[noitemsep]
+  \item Tài liệu môn học Lập trình Web, HK1 2026--2027.
+  \item Valve Corporation. Steam Store. \url{https://store.steampowered.com} (website tham khảo).
+  \item PHP Manual. \url{https://www.php.net/manual}
+  \item MDN Web Docs: HTML, CSS, JavaScript. \url{https://developer.mozilla.org}
+  \item Bootstrap 4.6 Documentation. \url{https://getbootstrap.com/docs/4.6/}
+  \item TailAdmin Documentation. \url{https://tailadmin.com/docs}
+  \item OWASP Top Ten. \url{https://owasp.org/www-project-top-ten/}
+  \item OWASP Cheat Sheet Series. \url{https://cheatsheetseries.owasp.org}
+  \item W3C Markup Validation Service. \url{https://validator.w3.org}
+  \item Google Search Central: SEO Starter Guide. \url{https://developers.google.com/search/docs}
+  \item Tài liệu MariaDB \url{https://mariadb.com/kb}; tài liệu SQLite \url{https://www.sqlite.org/docs.html}
+  \item \todo{Bổ sung các nguồn khác}
+\end{enumerate}
+
+\end{document}
