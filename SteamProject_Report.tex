@@ -14,7 +14,9 @@
 \usepackage{fancyhdr}
 \usepackage{lastpage}
 \usepackage{tikz}
-\usetikzlibrary{calc}
+\usepackage{float}
+\usetikzlibrary{positioning}
+\usetikzlibrary{calc,positioning}
 \usepackage[unicode,hidelinks]{hyperref}
 
 \sloppy
@@ -84,7 +86,7 @@
 \\[0.6em]
 \hspace{4.5 cm} &   \textbf{\Large SVTH1:} {\Large .....Họ \& Tên...........(MSSV)}
 \\[0.6em]
-\hspace{4.5 cm}&   \textbf{\Large SVTH2:}  {\Large .....Họ \& Tên...........(MSSV)}
+\hspace{4.5 cm}&   \textbf{\Large SVTH2:}  {\Large Phạm Xuân Bắc (2310280)}
 \\[0.6em]
 \hspace{4.5 cm} &   \textbf{\Large SVTH3:}  {\Large .....Họ \& Tên...........(MSSV)}
 \\[0.6em]
@@ -190,7 +192,7 @@ Google Fonts (Be Vietnam Pro) & -- & Phông chữ hỗ trợ tiếng Việt & Hi
 \begin{itemize}[noitemsep]
   \item \textbf{PHP} xử lý toàn bộ tác vụ phía máy chủ theo yêu cầu. Mã nguồn dùng các tính năng PHP mới nên \textbf{cần PHP 8.0 trở lên} (xem Mục~\ref{sec:install}).
   \item \textbf{PDO (PHP Data Objects)} dùng để truy cập cơ sở dữ liệu. Câu lệnh chuẩn bị sẵn (prepared statement) giúp chống SQL Injection và cho phép dùng nhiều hệ quản trị.
-  \item \textbf{MySQL / MariaDB} lưu dữ liệu quan hệ cho tin tức, người dùng và cộng đồng. \textbf{SQLite} hiện được dùng cho danh mục sản phẩm và giỏ hàng/đơn hàng (xem Mục~\ref{sec:db}).
+  \item \textbf{MySQL / MariaDB} lưu dữ liệu quan hệ của ứng dụng, bao gồm catalog, tài khoản và giỏ hàng/đơn hàng (xem Mục~\ref{sec:db}).
   \item \textbf{Apache và quy tắc rewrite trong \texttt{.htaccess}} chuyển mọi yêu cầu về một điểm vào duy nhất là \texttt{public/index.php}.
   \item \textbf{Mô hình MVC.} Model xử lý dữ liệu, View hiển thị HTML, Controller xử lý yêu cầu, và Router tự viết ánh xạ URL tới hàm xử lý. Tất cả do nhóm tự xây dựng, không dùng framework.
 \end{itemize}
@@ -245,11 +247,52 @@ Giao diện dùng lưới của Bootstrap và media query riêng để thích �
   \item Trình duyệt gửi yêu cầu tới một URL, ví dụ \texttt{/products}.
   \item Apache chuyển yêu cầu về \texttt{public/index.php}.
   \item Điểm vào khởi tạo session, định nghĩa hằng số cơ sở, nạp \textbf{Router} và bảng route \texttt{routes/web.php}.
-  \item Router so khớp phương thức HTTP và đường dẫn rồi gọi hàm xử lý hoặc phương thức controller tương ứng.
-  \item Hàm xử lý lấy dữ liệu qua các helper/model rồi hiển thị \textbf{View} trong bố cục chung (header, thanh điều hướng, footer).
-  \item Các route quản trị dùng bố cục riêng dựa trên TailAdmin và bị chặn đối với người không phải quản trị viên.
+  \item Router so khớp phương thức HTTP và đường dẫn (không gồm query string), rồi gọi hàm xử lý hoặc controller tương ứng. Sai đường dẫn trả 404; đúng đường dẫn nhưng sai phương thức trả 405.
+  \item Hàm xử lý lấy dữ liệu qua helper/model rồi hiển thị \textbf{View} trong bố cục chung (header, thanh điều hướng, footer).
+  \item Khu quản trị dùng bố cục riêng. Quyền được kiểm tra ở view hoặc API tùy chức năng; riêng trang quản trị đơn hàng hiển thị màn khóa với tài khoản không phải Admin.
 \end{enumerate}
-\expand{Chèn sơ đồ kiến trúc và lưu đồ xử lý yêu cầu.}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.85cm and 1.4cm,
+  every node/.style={
+    draw,
+    rounded corners,
+    align=center,
+    font=\small,
+    minimum width=2.8cm,
+    minimum height=0.75cm,
+    fill=white
+  },
+  arr/.style={->,>=stealth,thick}
+]
+  % Cột chính giữa
+  \node (browser) {Trình duyệt};
+  \node (entry) [below=of browser] {Apache / \texttt{public/index.php}};
+  \node (router) [below=of entry] {Router + \texttt{routes/web.php}};
+
+  % Nhánh trái và nhánh phải tách xa nhau để không đè đường nối
+  \node (handler) [below left=0.9cm and 0.6cm of router] {Controller / closure};
+  \node (view) [below right=0.9cm and 0.6cm of router] {View + layout};
+  \node (data) [below=of handler] {Helper / Model \\ + cơ sở dữ liệu};
+
+  % Luồng đi thẳng chính
+  \draw[arr] (browser) -- (entry);
+  \draw[arr] (entry) -- (router);
+  \draw[arr] (router) -- (handler);
+  \draw[arr] (handler) -- (data);
+
+  % Nối dữ liệu sang View bằng đường đi vòng xuống dưới cho gọn
+  \draw[arr] (data.south) -- ++(0,-0.45cm) -| (view.south);
+
+  % Nối Controller / closure sang View
+  \draw[arr] (handler) -- (view);
+
+  % Đường trả kết quả từ View về Trình duyệt đi vòng bên phải
+  \draw[arr] (view.east) -- ++(0.9cm,0) |- (browser.east);
+\end{tikzpicture}
+\caption{Kiến trúc xử lý yêu cầu của ứng dụng}
+\end{figure}
 
 \subsection{Cấu trúc mã nguồn}
 \begin{table}[h]
@@ -267,7 +310,7 @@ Giao diện dùng lưới của Bootstrap và media query riêng để thích �
 \texttt{routes/web.php} & Bảng ánh xạ URL tới hàm xử lý\\
 \texttt{public/} & Thư mục gốc web: \texttt{index.php}, CSS/JS/ảnh/thư viện và \texttt{uploads/} chứa ảnh tải lên\\
 \texttt{database/} & Tệp kết nối, \texttt{schema.sql}, \texttt{seed.sql}\\
-\texttt{storage/} & Cơ sở dữ liệu SQLite, script tạo bảng và dữ liệu mẫu, nhật ký\\
+\texttt{storage/} & Dữ liệu mẫu và tài nguyên khởi tạo catalog\\
 \bottomrule
 \end{tabularx}
 \caption{Cấu trúc thư mục của dự án}
@@ -277,7 +320,7 @@ Giao diện dùng lưới của Bootstrap và media query riêng để thích �
 \label{sec:db}
 Dự án dùng thiết kế quan hệ với khoá chính, khoá ngoại và các ràng buộc.
 
-\textbf{Cơ sở dữ liệu MySQL/MariaDB \texttt{game\_store} (utf8mb4, InnoDB):}
+\textbf{Cơ sở dữ liệu MySQL/MariaDB \texttt{game\_store} (utf8mb4, InnoDB):} ứng dụng kết nối qua PDO và cấu hình \texttt{DB\_HOST}, \texttt{DB\_PORT}, \texttt{DB\_NAME}, \texttt{DB\_USER}, \texttt{DB\_PASSWORD}. Catalog lấy từ các bảng \texttt{games}, \texttt{game\_tags}, \texttt{reviews}; dữ liệu thương mại dùng các bảng \texttt{store\_carts}, \texttt{store\_cart\_items}, \texttt{store\_orders}, \texttt{store\_order\_items} (tạo tự động nếu chưa có).
 \begin{itemize}[noitemsep]
   \item \textbf{Tài khoản:} \texttt{roles}, \texttt{users} (mật khẩu băm, trạng thái, vai trò).
   \item \textbf{Tệp phương tiện:} \texttt{media} lưu thông tin và đường dẫn; tệp ảnh nằm trên đĩa.
@@ -287,9 +330,7 @@ Dự án dùng thiết kế quan hệ với khoá chính, khoá ngoại và các
   \item \textbf{Cộng đồng:} \texttt{community\_posts}, \texttt{community\_post\_comments}, \texttt{post\_reactions}, \texttt{comment\_reports}.
 \end{itemize}
 
-\textbf{Cơ sở dữ liệu SQLite \texttt{storage/app.sqlite}:} \texttt{users}, \texttt{wallets}, \texttt{games}, \texttt{game\_tags}, \texttt{transactions}, \texttt{purchase\_items}, \texttt{store\_orders}, \texttt{store\_carts}, \texttt{store\_cart\_items}, \texttt{store\_order\_items}, \texttt{news}, \texttt{game\_news}, \texttt{user\_news}, \texttt{forums}, \texttt{forum\_replies}, \texttt{reviews}.
-
-\fbox{\parbox{0.95\textwidth}{\textbf{Lưu ý cho nhóm:} dự án hiện chạy trên hai cơ sở dữ liệu: SQLite cho danh mục sản phẩm và đơn hàng, MariaDB cho tin tức. Đề bài yêu cầu MySQL. Trước khi nộp, cần chuyển danh mục và giỏ hàng sang MySQL hoặc giải thích rõ trong báo cáo.}}
+Các chức năng cửa hàng được mô tả trong báo cáo sử dụng kết nối MySQL này; các bảng giỏ và đơn được bảo đảm khi chạy lần đầu cho các cơ sở dữ liệu hiện có.
 
 \medskip
 \expand{Thêm sơ đồ ER và bảng mô tả từng thực thể: mọi trường, kiểu dữ liệu và ý nghĩa, theo yêu cầu đề bài.}
@@ -318,6 +359,7 @@ Dự án dùng thiết kế quan hệ với khoá chính, khoá ngoại và các
 \end{itemize}
 
 \subsection{Danh sách trang và route}
+Router ghép phương thức HTTP với path; query string được xử lý riêng trong view/controller. Ví dụ \texttt{/product?id=730} khớp route \texttt{/product}; dấu gạch chéo cuối được loại bỏ.
 \begin{table}[h]
 \centering
 \small
@@ -327,8 +369,12 @@ Dự án dùng thiết kế quan hệ với khoá chính, khoá ngoại và các
 \midrule
 Công khai & Trang chủ & \texttt{/}\\
 Công khai & Giới thiệu & \texttt{/about}\\
-Công khai & Sản phẩm / Chi tiết sản phẩm & \texttt{/products}, \texttt{/product}\\
-Công khai & Giỏ hàng & \texttt{/cart}\\
+Công khai & Danh sách / Chi tiết sản phẩm & \texttt{GET /products}, \texttt{GET /product?id=...}\\
+Công khai & Giỏ hàng & \texttt{GET /cart}\\
+Thành viên & Đồng bộ giỏ / tạo đơn & \texttt{POST /cart/sync}, \texttt{POST /cart/checkout}\\
+API & Catalog sản phẩm & \texttt{GET /api/products}\\
+Thành viên & Đơn hàng của tài khoản & \texttt{GET /user/orders}\\
+Quản trị & Giỏ hàng và đơn hàng & \texttt{GET/POST /admin/orders}\\
 Công khai & Tin tức / Chi tiết tin tức & \texttt{/news}, \texttt{/news/detail}\\
 Công khai & Liên hệ & \texttt{/contact}\\
 Công khai & FAQ / Hỏi/đáp & \texttt{/faq}, \texttt{/qa}\\
@@ -353,14 +399,39 @@ Phần này trình bày từng chức năng đã hoàn thành kèm ảnh chụp 
 
 \subsection{Các trang công khai}
 \begin{itemize}[noitemsep]
-  \item Trang chủ: carousel nổi bật, game đề xuất, \todo{các phần khác}
+  \item Trang chủ: carousel nổi bật và game đề xuất.
   \item Trang Giới thiệu
-  \item Trang Sản phẩm: tìm kiếm, lọc, phân trang
-  \item Trang Chi tiết sản phẩm
+  \item Trang Sản phẩm (\texttt{GET /products}): banner, carousel tối đa sáu game, tìm kiếm, lọc tag, số kết quả và danh sách game. PHP lọc tag rồi tìm kiếm không phân biệt hoa thường/dấu trên mã, tên, tóm tắt, mô tả, tag và giá; mỗi trang hiển thị tối đa 12 game. Phân trang giữ lại từ khóa và tag, là phân trang phía máy chủ.
+  \item Trang Chi tiết sản phẩm (\texttt{GET /product?id=...}): ảnh, tên, đánh giá, giá, tag, mô tả và liên kết tới giỏ/cộng đồng. Trang công khai; ID thiếu hoặc không hợp lệ hiển thị thông báo không tìm thấy.
   \item Trang Tin tức và trang đọc bài viết
   \item Trang Liên hệ
   \item Trang FAQ và Hỏi/đáp
 \end{itemize}
+
+\subsection{Luồng duyệt sản phẩm và mua hàng}
+Danh sách và chi tiết sản phẩm mở công khai. Thao tác thêm giỏ yêu cầu đăng nhập; khách được chuyển tới trang đăng nhập. JavaScript lưu bản giỏ trên trình duyệt, sau đó đồng bộ ID và số lượng lên máy chủ. Giỏ được gắn với session; giá và tổng tiền luôn được xác định từ cơ sở dữ liệu.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=0.55cm, every node/.style={draw,rounded corners,align=center,font=\small,minimum width=2.5cm,minimum height=0.65cm}, arr/.style={->,>=stealth}]
+  \node (catalog) {\texttt{/products}};
+  \node (detail) [right=of catalog] {\texttt{/product?id=...}};
+  \node (auth) [right=of detail] {Đăng nhập};
+  \node (local) [below=of detail] {localStorage \\ + \texttt{POST /cart/sync}};
+  \node (cart) [left=of local] {\texttt{/cart} \\ chỉnh số lượng};
+  \node (checkout) [below=of cart] {\texttt{POST /cart/checkout}};
+  \node (order) [right=of checkout] {Đơn pending \\ giỏ converted};
+  \node (admin) [right=of order] {Admin \\ theo dõi/cập nhật};
+  \draw[arr] (catalog) -- (detail);
+  \draw[arr] (detail) -- node[above,draw=none,font=\scriptsize]{khách} (auth);
+  \draw[arr] (detail) -- node[right,draw=none,font=\scriptsize]{đã đăng nhập / thêm} (local);
+  \draw[arr] (local) -- (cart);
+  \draw[arr] (cart) -- (checkout);
+  \draw[arr] (checkout) -- (order);
+  \draw[arr] (order) -- (admin);
+\end{tikzpicture}
+\caption{Luồng từ duyệt catalog đến quản trị đơn hàng}
+\end{figure}
 
 \subsection{Tài khoản và thành viên}
 \begin{itemize}[noitemsep]
@@ -371,10 +442,63 @@ Phần này trình bày từng chức năng đã hoàn thành kèm ảnh chụp 
 
 \subsection{Giỏ hàng và đơn hàng}
 \begin{itemize}[noitemsep]
-  \item Thêm vào và chỉnh sửa giỏ hàng
-  \item Thanh toán và tạo đơn hàng
-  \item Trạng thái đơn hàng (chờ xử lý, đang xử lý, hoàn tất, đã huỷ) và trạng thái giỏ hàng (đang hoạt động, bỏ dở, đã chuyển thành đơn)
+  \item \textbf{Đồng bộ giỏ (\texttt{POST /cart/sync}):} kiểm tra CSRF và JSON; ID game phải là số nguyên dương, số lượng từ 1 đến 99. Máy chủ lấy tên/giá từ database, ghi lại các dòng giỏ trong transaction và trả giỏ sau khi đọc lại. Giỏ active đồng bộ rỗng chuyển thành abandoned; dữ liệu nghiệp vụ không hợp lệ trả 422, lỗi database trả 500.
+  \item \textbf{Checkout (\texttt{POST /cart/checkout}):} yêu cầu CSRF, tài khoản đăng nhập và giỏ active không rỗng. Trong một transaction, hệ thống tính giá hiện hành, tạo đơn pending cùng snapshot tên/giá/số lượng từng game, rồi chuyển giỏ thành converted và liên kết với đơn. Lỗi khiến transaction rollback. Đây là đơn mô phỏng, không xử lý thanh toán thật.
+  \item \textbf{Trạng thái giỏ:} \texttt{active}, \texttt{abandoned}, \texttt{converted}; Admin chỉ đổi active/abandoned, không đổi converted. Trạng thái đơn: \texttt{pending}, \texttt{processing}, \texttt{completed}, \texttt{cancelled}.
+  \item Trang \texttt{/admin/orders} có tab giỏ/đơn, tìm kiếm và lọc trạng thái. View tự khóa nội dung với người không phải Admin; thao tác API quản trị kiểm quyền ở backend. Người dùng xem đơn của mình tại \texttt{/user/orders}.
 \end{itemize}
+
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  every node/.style={
+    draw,
+    rounded corners,
+    align=center,
+    font=\small,
+    minimum width=3.4cm,
+    minimum height=0.68cm,
+    inner sep=5pt,
+    fill=white
+  },
+  arr/.style={->,>=stealth,thick}
+]
+  \node (request) {POST JSON + CSRF \\ checkout cần đăng nhập};
+  \node (csrf) [below=of request] {Kiểm tra CSRF};
+  \node (valid) [below=of csrf] {Kiểm tra dữ liệu \\ ID và số lượng};
+  \node (transaction) [below=of valid] {Transaction MySQL \\ đọc giá từ catalog};
+  \node (decision) [below=of transaction] {Checkout hay sync?};
+
+  \node (sync) [below left=0.65cm and 0.9cm of decision] {Ghi các dòng giỏ \\ trả giỏ mới};
+  \node (checkout) [below right=0.65cm and 0.9cm of decision] {Tạo order pending \\ chuyển cart thành converted};
+
+  \node (commit) [below=2.3cm of decision] {Commit và trả JSON};
+
+  % Điểm gộp đường nằm hẳn dưới đáy ô commit
+  \coordinate (merge) at ([yshift=-0.45cm]commit.south);
+
+  \draw[arr] (request) -- (csrf);
+  \draw[arr] (csrf) -- node[right,draw=none,font=\scriptsize]{hợp lệ} (valid);
+  \draw[arr] (valid) -- node[right,draw=none,font=\scriptsize]{hợp lệ} (transaction);
+  \draw[arr] (transaction) -- (decision);
+  \draw[arr] (decision) -- node[above left,draw=none,font=\scriptsize]{sync} (sync);
+  \draw[arr] (decision) -- node[above right,draw=none,font=\scriptsize]{checkout} (checkout);
+
+  % Nối hai nhánh xuống dưới đáy ô commit rồi mới đi lên vào commit.south
+  \draw (sync.south) -- (sync.south |- merge) -- (merge);
+  \draw (checkout.south) -- (checkout.south |- merge) -- (merge);
+  \draw[arr] (merge) -- (commit.south);
+\end{tikzpicture}
+\caption{Luồng xử lý backend cho đồng bộ giỏ và checkout; lỗi kiểm tra hoặc lỗi trong transaction trả lỗi và rollback khi cần}
+\end{figure}
+
+\subsection{Giao diện CSS và tương tác JavaScript của cửa hàng}
+Layout chung nạp \texttt{layout.css}, \texttt{style.css}, sau đó đến CSS riêng của trang. \texttt{product.css} bố trí catalog, carousel cuộn ngang có scroll-snap, chip tag, hàng sản phẩm và trang chi tiết. Ở màn hình rộng, danh sách dùng ba cột; dưới 640px chuyển sang hai cột và đưa giá/nút xuống dưới. Chi tiết thành một cột ở dưới 768px. \texttt{cart.css} dùng hai cột cho danh sách và tổng kết; dưới 820px chuyển một cột và đưa panel tổng lên trước, dưới 560px thu gọn padding và điều khiển.
+
+\texttt{product.js} điều khiển carousel và xử lý nút thêm giỏ bằng event delegation. Giỏ local dùng khóa \texttt{steam\_project\_cart}; số lượng tối đa 99. Yêu cầu đồng bộ gửi CSRF token qua header. \texttt{catalog-search.js} mở/thu gọn chip tag theo số hàng; danh sách catalog công khai không bị lọc lần hai bởi client vì tìm kiếm và phân trang do PHP thực hiện. \texttt{cart.js} gộp dữ liệu local/server theo số lượng lớn hơn, dựng lại giao diện, tính tổng, xử lý tăng/giảm/xóa và đồng bộ sau mỗi thay đổi. Khi checkout thành công, script xóa giỏ local và báo mã đơn.
 
 \subsection{Khu vực quản trị}
 \begin{itemize}[noitemsep]
@@ -404,7 +528,7 @@ Tất cả danh sách quản lý đều có phân trang.
 \begin{itemize}[noitemsep]
   \item \textbf{XAMPP} (Apache, MariaDB/MySQL, PHP) hoặc môi trường tương đương.
   \item \textbf{PHP 8.0 trở lên} (mã nguồn dùng hàm của PHP 8). Đề bài yêu cầu tối thiểu PHP 7.0, nên cần xác nhận với giảng viên hoặc thử trên phiên bản PHP của máy phòng Lab.
-  \item Các extension PHP: \texttt{pdo\_mysql}, \texttt{pdo\_sqlite}, \texttt{fileinfo}, \texttt{mbstring}.
+  \item Các extension PHP: \texttt{pdo\_mysql}, \texttt{fileinfo}, \texttt{mbstring}.
   \item Trình duyệt hiện đại (Chrome, Firefox, Edge hoặc Safari).
 \end{itemize}
 
@@ -414,11 +538,10 @@ Tất cả danh sách quản lý đều có phân trang.
   \item Khởi động \textbf{Apache} và \textbf{MySQL} trong XAMPP Control Panel.
   \item Mở phpMyAdmin tại \texttt{http://localhost/phpmyadmin} và nhập (Import) lần lượt:
     \begin{enumerate}[label=\alph*)]
-      \item \texttt{database/game\_store\_database/database/schema.sql} (tạo cơ sở dữ liệu \texttt{game\_store})
-      \item \texttt{database/game\_store\_database/database/seed.sql} (game, thẻ, thông báo, tài khoản và bài viết mẫu)
+      \item \texttt{database/schema.sql} (tạo cấu trúc cơ sở dữ liệu)
+      \item \texttt{database/seed.sql} (dữ liệu mẫu)
     \end{enumerate}
-  \item Kết nối mặc định là \texttt{127.0.0.1:3306}, người dùng \texttt{root}, mật khẩu rỗng, cơ sở dữ liệu \texttt{game\_store}. Để thay đổi, đặt các biến môi trường \texttt{DB\_*} hoặc \texttt{NEWS\_DB\_*}.
-  \item Với dữ liệu cửa hàng dùng SQLite, tệp \texttt{storage/app.sqlite} đã có sẵn. Để tạo lại, chạy \texttt{sqlite3 storage/app.sqlite < storage/schema.sql} rồi \texttt{sqlite3 storage/app.sqlite < storage/seeders.sql}. Đảm bảo \texttt{pdo\_sqlite} được bật trong \texttt{php.ini}.
+  \item Cấu hình kết nối MySQL/MariaDB bằng các biến môi trường \texttt{DB\_HOST}, \texttt{DB\_PORT}, \texttt{DB\_NAME}, \texttt{DB\_USER}, \texttt{DB\_PASSWORD}; mặc định kết nối tới \texttt{127.0.0.1:3306}, database \texttt{game\_store}, user \texttt{root} và mật khẩu rỗng. Các bảng commerce được khởi tạo tự động khi ứng dụng sử dụng lần đầu.
   \item Đảm bảo thư mục \texttt{public/uploads/} và các thư mục con (\texttt{products}, \texttt{news}, \texttt{avatars}) có quyền ghi.
   \item Truy cập \texttt{http://localhost/} (Apache) hoặc dùng server tích hợp của PHP: chạy \texttt{php -S localhost:8000 public/index.php} trong thư mục \texttt{SteamProject} rồi mở \texttt{http://localhost:8000}.
 \end{enumerate}
@@ -460,7 +583,7 @@ Theo yêu cầu, mỗi thành viên tham gia phần công việc chung và một
 \midrule
 \todo{Họ tên 1} & \todo{MSSV} & \#1 Trang chủ và Liên hệ & Giao diện Trang chủ và Liên hệ; quản trị: quản lý nội dung trang công khai (thông tin liên hệ, logo, hình ảnh) và liên hệ của khách (đã đọc/chưa đọc/đã phản hồi/xoá)\\
 \todo{Họ tên 2} & \todo{MSSV} & \#2 Giới thiệu và FAQ/Hỏi-đáp & Giao diện Giới thiệu và FAQ/Hỏi-đáp; quản trị: quản lý nội dung Giới thiệu và FAQ/Hỏi-đáp (xem, thêm, sửa, xoá)\\
-\todo{Họ tên 3} & \todo{MSSV} & \#3 Sản phẩm và Giỏ hàng & Danh sách sản phẩm có tìm kiếm từ khoá, chi tiết sản phẩm và giỏ hàng; quản trị: quản lý sản phẩm, giỏ hàng và đơn hàng kèm đổi trạng thái\\
+Phạm Xuân Bắc & 2310280 & \#3 Sản phẩm và Giỏ hàng & Danh sách sản phẩm có tìm kiếm từ khoá, chi tiết sản phẩm và giỏ hàng; quản trị: quản lý sản phẩm, giỏ hàng và đơn hàng kèm đổi trạng thái\\
 \todo{Họ tên 4} & \todo{MSSV} & \#4 Tin tức & Danh sách tin có tìm kiếm và trang đọc bài; quản trị: quản lý tin tức (từ khoá, mô tả, tiêu đề) và kiểm duyệt bình luận\\
 \bottomrule
 \end{tabularx}
@@ -482,7 +605,7 @@ Theo yêu cầu, mỗi thành viên tham gia phần công việc chung và một
   \item OWASP Cheat Sheet Series. \url{https://cheatsheetseries.owasp.org}
   \item W3C Markup Validation Service. \url{https://validator.w3.org}
   \item Google Search Central: SEO Starter Guide. \url{https://developers.google.com/search/docs}
-  \item Tài liệu MariaDB \url{https://mariadb.com/kb}; tài liệu SQLite \url{https://www.sqlite.org/docs.html}
+  \item Tài liệu MariaDB \url{https://mariadb.com/kb}
   \item \todo{Bổ sung các nguồn khác}
 \end{enumerate}
 
